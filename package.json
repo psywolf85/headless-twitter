@@ -1,0 +1,35 @@
+{
+  "name": "headless-twitter",
+  "version": "1.0.0",
+  "description": "Headless Twitter/X reader with AI-powered topic filtering and translation. Playwright + GitHub Copilot LLM. Strictly read-only.",
+  "main": "index.js",
+  "bin": {
+    "headless-twitter": "./index.js"
+  },
+  "scripts": {
+    "setup": "node index.js twitter timeline '' 0 --setup",
+    "timeline": "node index.js twitter timeline",
+    "following": "node index.js twitter following",
+    "search": "node index.js twitter search"
+  },
+  "keywords": [
+    "twitter",
+    "x",
+    "headless",
+    "playwright",
+    "read-only",
+    "ai-filter",
+    "llm",
+    "copilot",
+    "scraper",
+    "feed-reader"
+  ],
+  "author": "om-ashish-soni",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.49.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
