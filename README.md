@@ -133,6 +133,21 @@ Layer 4 — Session:    persistent browser state (cookies, localStorage)
 }
 ```
 
+## Claude Code Integration
+
+Use as Claude Code skill. Claude can directly call:
+
+```javascript
+search_tweets(query="golang", limit=15)
+fetch_tweets_timeline(limit=20)
+fetch_user_tweets(username="@gvanrossum", limit=10)
+fetch_following(limit=20)
+```
+
+Example: "Fetch latest tweets about Rust and summarize discussions"
+
+Claude automatically invokes the functions and analyzes results.
+
 ## Requirements
 
 - Node.js >= 18.0.0

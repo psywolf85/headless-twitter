@@ -8,6 +8,7 @@
   },
   "files": [
     "index.js",
+    "mcp-server.js",
     "README.md",
     "EXAMPLES.md",
     "LICENSE"
