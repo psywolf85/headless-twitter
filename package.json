@@ -1,6 +1,6 @@
 {
   "name": "headless-twitter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Headless Twitter/X reader. Playwright XHR interception. Strictly read-only. Zero mutations.",
   "main": "index.js",
   "bin": {
