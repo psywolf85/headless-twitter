@@ -7,7 +7,7 @@ export default function CTA() {
     <section className="py-24 sm:py-32 md:py-40 relative px-4 sm:px-6 text-center overflow-hidden">
       {/* Background glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-[400px] sm:h-[500px] pointer-events-none">
-        <div className="absolute inset-0 bg-twitter/5 blur-[120px] rounded-full" />
+        <div className="absolute inset-0 bg-accent/5 blur-[120px] rounded-full" />
         <div className="absolute inset-10 bg-cyan-500/3 blur-[100px] rounded-full" />
       </div>
 
@@ -23,21 +23,21 @@ export default function CTA() {
           initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="inline-flex items-center space-x-2 px-4 py-2 mb-8 text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase rounded-full border border-white/10 bg-white/5 text-gray-400"
+          className="inline-flex items-center space-x-2 px-4 py-2 mb-8 text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase rounded-full border border-white/10 bg-white/5 text-slate-400"
         >
-          <Sparkles className="w-3.5 h-3.5 text-twitter" />
+          <Sparkles className="w-3.5 h-3.5 text-accent" />
           <span>Open Source &mdash; MIT License</span>
         </motion.div>
 
         <h2 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-6 sm:mb-8 md:mb-10 tracking-tighter text-white leading-[0.9]">
           Pure Knowledge.
           <br />
-          <span className="bg-gradient-to-r from-twitter via-cyan-400 to-twitter bg-[length:200%_auto] animate-gradient bg-clip-text text-transparent italic">
+          <span className="bg-gradient-to-r from-accent via-accent-light to-accent bg-[length:200%_auto] animate-gradient bg-clip-text text-transparent italic">
             Delivered Instant.
           </span>
         </h2>
 
-        <p className="text-gray-500 text-base sm:text-lg md:text-xl mb-10 sm:mb-14 max-w-2xl mx-auto">
+        <p className="text-slate-500 text-base sm:text-lg md:text-xl mb-10 sm:mb-14 max-w-2xl mx-auto">
           Join thousands of developers and researchers who read Twitter the right way.
         </p>
 
@@ -48,7 +48,7 @@ export default function CTA() {
             href="https://github.com/om-ashish-soni/headless-twitter"
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto bg-white text-black px-8 sm:px-12 py-4 sm:py-5 rounded-2xl font-black text-lg sm:text-xl flex items-center justify-center space-x-3 shadow-2xl"
+            className="w-full sm:w-auto bg-white text-navy-900 px-8 sm:px-12 py-4 sm:py-5 rounded-2xl font-black text-lg sm:text-xl flex items-center justify-center space-x-3 shadow-2xl"
           >
             <Code className="w-5 h-5 sm:w-6 sm:h-6" />
             <span>Fork on GitHub</span>

@@ -15,9 +15,9 @@ const features = [
     icon: Globe,
     title: 'GraphQL Intercept',
     desc: 'Bypasses fragile DOM scraping. Intercepts raw GraphQL responses directly from Twitter servers. Stable, fast, reliable.',
-    gradient: 'from-twitter/10 to-cyan-500/10',
-    iconColor: 'text-twitter',
-    borderHover: 'hover:border-twitter/30',
+    gradient: 'from-accent/10 to-cyan-500/10',
+    iconColor: 'text-accent-light',
+    borderHover: 'hover:border-accent/30',
   },
   {
     icon: ShieldCheck,
@@ -47,7 +47,7 @@ const features = [
     icon: Lock,
     title: 'AI Agent Ready',
     desc: 'Pipe --json output directly into LLM context windows. Built for Claude Code, OpenCode, and any AI agent workflow.',
-    gradient: 'from-twitter/10 to-blue-500/10',
+    gradient: 'from-accent/10 to-blue-500/10',
     iconColor: 'text-blue-400',
     borderHover: 'hover:border-blue-500/30',
   },
@@ -83,9 +83,9 @@ export default function Features() {
           className="text-center mb-16 sm:mb-20"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black mb-4 sm:mb-6 tracking-tight text-white">
-            Why <span className="text-twitter italic">headless-twitter</span>?
+            Why <span className="text-accent italic">headless-twitter</span>?
           </h2>
-          <p className="text-gray-500 text-base sm:text-lg max-w-2xl mx-auto">
+          <p className="text-slate-500 text-base sm:text-lg max-w-2xl mx-auto">
             Everything you need to read Twitter from your terminal. Nothing you don't.
           </p>
         </motion.div>
@@ -105,7 +105,7 @@ export default function Features() {
               className="feature-card"
             >
               <div
-                className={`feature-card-inner p-6 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl bg-[#080808] border border-white/[0.06] ${feature.borderHover} transition-all duration-500 group relative overflow-hidden h-full`}
+                className={`feature-card-inner p-6 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl bg-navy-800 border border-[--border-subtle] ${feature.borderHover} transition-all duration-500 group relative overflow-hidden h-full`}
               >
                 {/* Background gradient on hover */}
                 <div className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
@@ -123,7 +123,7 @@ export default function Features() {
                   <h3 className="text-lg sm:text-xl font-bold mb-2 sm:mb-3 text-white group-hover:text-white transition-colors">
                     {feature.title}
                   </h3>
-                  <p className="text-gray-500 text-sm sm:text-base leading-relaxed group-hover:text-gray-400 transition-colors">
+                  <p className="text-slate-500 text-sm sm:text-base leading-relaxed group-hover:text-slate-400 transition-colors">
                     {feature.desc}
                   </p>
                 </div>

@@ -7,7 +7,7 @@ const steps = [
     title: 'Install',
     desc: 'One command. No browser downloads.',
     code: 'npm install -g headless-twitter',
-    color: 'from-twitter to-cyan-400',
+    color: 'from-accent to-accent-light',
   },
   {
     num: '02',
@@ -38,9 +38,9 @@ export default function HowItWorks() {
           className="text-center mb-16 sm:mb-20"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black mb-4 sm:mb-6 tracking-tight text-white">
-            Three Steps. <span className="italic text-twitter">That's It.</span>
+            Three Steps. <span className="italic text-accent">That's It.</span>
           </h2>
-          <p className="text-gray-500 text-base sm:text-lg max-w-xl mx-auto">
+          <p className="text-slate-500 text-base sm:text-lg max-w-xl mx-auto">
             From zero to reading tweets in under 30 seconds.
           </p>
         </motion.div>
@@ -60,7 +60,7 @@ export default function HowItWorks() {
                 <div className="hidden sm:block absolute top-12 -right-4 w-8 h-px bg-gradient-to-r from-white/10 to-transparent" />
               )}
 
-              <div className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#080808] border border-white/[0.06] hover:border-white/10 transition-all duration-300 h-full">
+              <div className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-navy-800 border border-[--border-subtle] hover:border-white/10 transition-all duration-300 h-full">
                 {/* Step number */}
                 <div className={`text-4xl sm:text-5xl font-black bg-gradient-to-br ${step.color} bg-clip-text text-transparent mb-4 sm:mb-6`}>
                   {step.num}
@@ -69,14 +69,14 @@ export default function HowItWorks() {
                 <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
                   {step.title}
                 </h3>
-                <p className="text-gray-500 text-sm sm:text-base mb-4 sm:mb-6">
+                <p className="text-slate-500 text-sm sm:text-base mb-4 sm:mb-6">
                   {step.desc}
                 </p>
 
                 {/* Code block */}
-                <div className="font-mono text-[11px] sm:text-xs bg-black/40 rounded-lg sm:rounded-xl p-3 sm:p-4 border border-white/[0.04] overflow-x-auto">
-                  <span className="text-twitter/40 select-none">$ </span>
-                  <span className="text-gray-300">{step.code}</span>
+                <div className="font-mono text-[11px] sm:text-xs bg-navy-950/60 rounded-lg sm:rounded-xl p-3 sm:p-4 border border-[--border-subtle] overflow-x-auto">
+                  <span className="text-accent/40 select-none">$ </span>
+                  <span className="text-slate-300">{step.code}</span>
                 </div>
               </div>
             </motion.div>

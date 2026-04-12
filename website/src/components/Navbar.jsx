@@ -24,7 +24,7 @@ export default function Navbar() {
             className="flex items-center space-x-3 group"
             aria-label="headless-twitter home"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-twitter to-[#0D8ECF] rounded-xl flex items-center justify-center shadow-lg shadow-twitter/20 group-hover:rotate-12 group-hover:shadow-twitter/40 transition-all duration-300">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-accent to-accent-light rounded-xl flex items-center justify-center shadow-lg shadow-accent/20 group-hover:rotate-12 group-hover:shadow-accent/40 transition-all duration-300">
               <Terminal className="text-white w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <span className="text-lg sm:text-xl font-black tracking-tighter text-white">
@@ -42,7 +42,7 @@ export default function Navbar() {
               <a
                 key={link.label}
                 href={link.href}
-                className="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-lg hover:bg-white/5 transition-all duration-200"
+                className="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white rounded-lg hover:bg-white/5 transition-all duration-200"
               >
                 {link.label}
               </a>
@@ -54,7 +54,7 @@ export default function Navbar() {
               href="https://github.com/om-ashish-soni/headless-twitter"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-lg hover:bg-white/5 transition-all duration-200"
+              className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-slate-400 hover:text-white rounded-lg hover:bg-white/5 transition-all duration-200"
               aria-label="View on GitHub"
             >
               <Code className="w-4 h-4" />
@@ -65,7 +65,7 @@ export default function Navbar() {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               href="#quickstart"
-              className="ml-2 bg-white text-black px-5 py-2 rounded-full font-bold text-sm shadow-xl shadow-white/5 hover:shadow-white/10 transition-shadow"
+              className="ml-2 bg-white text-navy-900 px-5 py-2 rounded-full font-bold text-sm shadow-xl shadow-white/5 hover:shadow-white/10 transition-shadow"
             >
               Get Started
             </motion.a>
@@ -74,7 +74,7 @@ export default function Navbar() {
           {/* Mobile menu button */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 text-gray-400 hover:text-white transition-colors"
+            className="md:hidden p-2 text-slate-400 hover:text-white transition-colors"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
           >
@@ -95,7 +95,7 @@ export default function Navbar() {
                 key={link.label}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="block px-4 py-3 text-base font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-all"
+                className="block px-4 py-3 text-base font-medium text-slate-300 hover:text-white hover:bg-white/5 rounded-xl transition-all"
               >
                 {link.label}
               </a>
@@ -105,14 +105,14 @@ export default function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileOpen(false)}
-              className="block px-4 py-3 text-base font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-all"
+              className="block px-4 py-3 text-base font-medium text-slate-300 hover:text-white hover:bg-white/5 rounded-xl transition-all"
             >
               GitHub
             </a>
             <a
               href="#quickstart"
               onClick={() => setMobileOpen(false)}
-              className="block mx-4 mt-2 text-center bg-white text-black px-5 py-3 rounded-xl font-bold text-base"
+              className="block mx-4 mt-2 text-center bg-white text-navy-900 px-5 py-3 rounded-xl font-bold text-base"
             >
               Get Started
             </a>

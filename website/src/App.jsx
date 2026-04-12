@@ -11,7 +11,7 @@ import Footer from './components/Footer';
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-[#030303] text-gray-100 font-sans overflow-x-hidden noise-bg">
+    <div className="min-h-screen bg-navy-900 text-slate-100 font-sans overflow-x-hidden">
       <Navbar />
       <Hero />
       <Features />

@@ -17,8 +17,8 @@ const commands = [
     icon: Activity,
     title: 'Timeline',
     cmd: "headless-twitter twitter timeline '' 20",
-    color: 'text-twitter',
-    bg: 'bg-twitter/10 group-hover:bg-twitter',
+    color: 'text-accent-light',
+    bg: 'bg-accent/10 group-hover:bg-accent',
   },
   {
     icon: Search,
@@ -39,8 +39,8 @@ const commands = [
     title: 'Read-Only',
     cmd: 'Safe by design — no mutation possible',
     disabled: true,
-    color: 'text-gray-600',
-    bg: 'bg-gray-800',
+    color: 'text-slate-600',
+    bg: 'bg-navy-700',
   },
 ];
 
@@ -100,7 +100,7 @@ function TerminalTypewriter({ text, speed = 40, onComplete }) {
     <span>
       {displayed}
       {displayed.length < text.length && (
-        <span className="inline-block w-2 h-4 bg-twitter ml-0.5 animate-pulse" />
+        <span className="inline-block w-2 h-4 bg-accent ml-0.5 animate-pulse" />
       )}
     </span>
   );
@@ -115,9 +115,9 @@ function TweetResult({ tweet, delay }) {
     >
       <div className="text-white font-bold text-xs sm:text-sm mb-1">
         [{tweet.idx}]{' '}
-        <span className="text-twitter">@{tweet.author}</span>
+        <span className="text-accent-light">@{tweet.author}</span>
       </div>
-      <div className="text-gray-400 text-[11px] sm:text-xs mb-2 leading-relaxed pl-4 border-l border-white/5">
+      <div className="text-slate-400 text-[11px] sm:text-xs mb-2 leading-relaxed pl-4 border-l border-white/5">
         {tweet.text}
       </div>
       <div className="flex space-x-3 sm:space-x-4 text-[9px] sm:text-[10px] font-bold pl-4 mb-1">
@@ -129,12 +129,12 @@ function TweetResult({ tweet, delay }) {
           <Repeat2 className="w-2.5 h-2.5" />
           <span>{tweet.retweets}</span>
         </span>
-        <span className="text-twitter flex items-center space-x-1">
+        <span className="text-accent-light flex items-center space-x-1">
           <MessageCircle className="w-2.5 h-2.5" />
           <span>{tweet.replies}</span>
         </span>
       </div>
-      <div className="text-twitter/20 text-[10px] my-2">
+      <div className="text-accent/20 text-[10px] my-2">
         {'─'.repeat(40)}
       </div>
     </motion.div>
@@ -165,13 +165,13 @@ export default function Terminal() {
           >
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black mb-4 sm:mb-6 tracking-tighter text-white leading-tight">
               Built for{' '}
-              <span className="bg-gradient-to-r from-twitter to-cyan-400 bg-clip-text text-transparent italic">
+              <span className="bg-gradient-to-r from-accent to-accent-light bg-clip-text text-transparent italic">
                 AI Agents
               </span>
               <br className="hidden sm:block" />
               & Power Users.
             </h2>
-            <p className="text-gray-400 text-base sm:text-lg mb-8 sm:mb-10 leading-relaxed max-w-lg">
+            <p className="text-slate-400 text-base sm:text-lg mb-8 sm:mb-10 leading-relaxed max-w-lg">
               Pipe structured JSON into LLM context windows or read beautifully formatted threads in your terminal.
             </p>
           </motion.div>
@@ -193,10 +193,10 @@ export default function Terminal() {
                 onMouseEnter={() => !cmd.disabled && setActiveCmd(i)}
                 className={`flex items-center justify-between p-3 sm:p-4 rounded-xl sm:rounded-2xl border transition-all duration-300 group ${
                   cmd.disabled
-                    ? 'border-white/[0.04] opacity-40 cursor-not-allowed bg-black/20'
+                    ? 'border-[--border-subtle] opacity-40 cursor-not-allowed bg-navy-950/40'
                     : activeCmd === i
-                    ? 'border-twitter/20 bg-twitter/5 border-glow'
-                    : 'border-white/[0.06] bg-[#080808] hover:border-twitter/20 cursor-pointer'
+                    ? 'border-accent/20 bg-accent/5 border-glow'
+                    : 'border-[--border-subtle] bg-navy-800 hover:border-accent/20 cursor-pointer'
                 }`}
               >
                 <div className="flex items-center space-x-3 sm:space-x-4 min-w-0">
@@ -208,12 +208,12 @@ export default function Terminal() {
                     <cmd.icon className={`w-4 h-4 sm:w-5 sm:h-5 ${cmd.disabled ? '' : cmd.color}`} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-500">
+                    <div className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-slate-500">
                       {cmd.title}
                     </div>
                     <div
                       className={`font-mono text-xs sm:text-sm truncate ${
-                        cmd.disabled ? 'text-gray-600' : 'text-gray-300'
+                        cmd.disabled ? 'text-slate-600' : 'text-slate-300'
                       }`}
                     >
                       {cmd.cmd}
@@ -221,7 +221,7 @@ export default function Terminal() {
                   </div>
                 </div>
                 {!cmd.disabled && (
-                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 group-hover:text-twitter transition-colors shrink-0" />
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-slate-600 group-hover:text-accent transition-colors shrink-0" />
                 )}
               </motion.div>
             ))}
@@ -237,18 +237,18 @@ export default function Terminal() {
           className="relative group"
         >
           {/* Glow on hover */}
-          <div className="absolute -inset-4 sm:-inset-6 bg-twitter/10 blur-[80px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+          <div className="absolute -inset-4 sm:-inset-6 bg-accent/10 blur-[80px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 
-          <div className="bg-[#0A0A0A] rounded-2xl sm:rounded-3xl border border-white/[0.08] shadow-2xl overflow-hidden font-mono text-xs sm:text-sm relative terminal-scan">
+          <div className="bg-navy-950 rounded-2xl sm:rounded-3xl border border-[--border-subtle] shadow-2xl overflow-hidden font-mono text-xs sm:text-sm relative terminal-scan">
             {/* Title bar */}
-            <div className="bg-[#111111] px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between border-b border-white/[0.06]">
+            <div className="bg-navy-700 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between border-b border-[--border-subtle]">
               <div className="flex space-x-1.5 sm:space-x-2">
                 <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#FF5F56] hover:bg-[#FF5F56]/80 transition-colors" />
                 <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#FFBD2E] hover:bg-[#FFBD2E]/80 transition-colors" />
                 <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#27C93F] hover:bg-[#27C93F]/80 transition-colors" />
               </div>
-              <div className="text-[9px] sm:text-[10px] uppercase tracking-[0.15em] sm:tracking-[0.2em] font-bold text-gray-500 flex items-center">
-                <Cpu className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-1.5 sm:mr-2 text-twitter" />
+              <div className="text-[9px] sm:text-[10px] uppercase tracking-[0.15em] sm:tracking-[0.2em] font-bold text-slate-500 flex items-center">
+                <Cpu className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-1.5 sm:mr-2 text-accent" />
                 <span className="hidden sm:inline">Terminal &mdash; </span>headless-twitter
               </div>
             </div>
@@ -280,7 +280,7 @@ export default function Terminal() {
                       <motion.div
                         animate={{ rotate: 360 }}
                         transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                        className="w-3 h-3 border-2 border-twitter border-t-transparent rounded-full"
+                        className="w-3 h-3 border-2 border-accent border-t-transparent rounded-full"
                       />
                       <span className="text-yellow-400/80 text-xs">
                         {terminalSteps[1].text}
@@ -304,7 +304,7 @@ export default function Terminal() {
                       <motion.div
                         animate={{ rotate: 360 }}
                         transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                        className="w-3 h-3 border-2 border-twitter border-t-transparent rounded-full"
+                        className="w-3 h-3 border-2 border-accent border-t-transparent rounded-full"
                       />
                       <span className="text-yellow-400/80 text-xs">
                         {terminalSteps[2].text}
@@ -328,13 +328,13 @@ export default function Terminal() {
                       <span className="text-green-400">&#10003;</span> 3 tweets captured
                     </div>
 
-                    <div className="text-twitter/30 text-[10px] mb-3">
+                    <div className="text-accent/30 text-[10px] mb-3">
                       {'═'.repeat(42)}
                     </div>
-                    <div className="text-center text-twitter text-[10px] font-bold tracking-widest uppercase mb-3">
+                    <div className="text-center text-accent text-[10px] font-bold tracking-widest uppercase mb-3">
                       Twitter Feed
                     </div>
-                    <div className="text-twitter/30 text-[10px] mb-4">
+                    <div className="text-accent/30 text-[10px] mb-4">
                       {'═'.repeat(42)}
                     </div>
 

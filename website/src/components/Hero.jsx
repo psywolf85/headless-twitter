@@ -67,7 +67,7 @@ function ParticleField() {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(29, 161, 242, ${p.opacity})`;
+        ctx.fillStyle = `rgba(59, 130, 246, ${p.opacity})`;
         ctx.fill();
 
         // Connect nearby particles
@@ -80,7 +80,7 @@ function ParticleField() {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(29, 161, 242, ${0.05 * (1 - dist / 100)})`;
+            ctx.strokeStyle = `rgba(59, 130, 246, ${0.05 * (1 - dist / 100)})`;
             ctx.lineWidth = 0.5;
             ctx.stroke();
           }
@@ -139,7 +139,7 @@ export default function Hero() {
     <header className="relative pt-20 sm:pt-28 md:pt-36 pb-16 sm:pb-24 md:pb-32 px-4 sm:px-6 overflow-hidden">
       {/* Background effects */}
       <ParticleField />
-      <FloatingOrb className="w-[600px] h-[600px] bg-twitter/8 -top-40 left-1/2 -translate-x-1/2" />
+      <FloatingOrb className="w-[600px] h-[600px] bg-accent/8 -top-40 left-1/2 -translate-x-1/2" />
       <FloatingOrb className="w-[300px] h-[300px] bg-cyan-500/5 top-20 -left-20" delay={2} />
       <FloatingOrb className="w-[200px] h-[200px] bg-purple-500/5 bottom-20 -right-10" delay={4} />
 
@@ -154,17 +154,17 @@ export default function Hero() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2 }}
-            className="inline-flex items-center space-x-2 px-4 py-2 mb-8 sm:mb-10 text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase rounded-full border border-twitter/20 bg-twitter/5"
+            className="inline-flex items-center space-x-2 px-4 py-2 mb-8 sm:mb-10 text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase rounded-full border border-accent/20 bg-accent/5"
           >
-            <Sparkles className="w-3.5 h-3.5 text-twitter animate-pulse-glow" />
-            <span className="text-twitter">v2.0.0 &mdash; Now with JSON Output</span>
+            <Sparkles className="w-3.5 h-3.5 text-accent-light animate-pulse-glow" />
+            <span className="text-accent-light">v2.0.0 &mdash; Now with JSON Output</span>
           </motion.div>
 
           {/* Headline */}
           <h1 className="text-5xl sm:text-7xl md:text-[100px] lg:text-[120px] font-black mb-6 sm:mb-8 md:mb-10 tracking-tighter leading-[0.85] text-white">
             Pure Signal.
             <br />
-            <span className="text-glow bg-gradient-to-r from-twitter via-cyan-400 to-twitter bg-[length:200%_auto] animate-gradient bg-clip-text text-transparent italic">
+            <span className="text-glow bg-gradient-to-r from-accent via-accent-light to-accent bg-[length:200%_auto] animate-gradient bg-clip-text text-transparent italic">
               Zero Noise.
             </span>
           </h1>
@@ -174,7 +174,7 @@ export default function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4, duration: 0.8 }}
-            className="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-400 mb-10 sm:mb-14 leading-relaxed max-w-3xl mx-auto font-medium px-4"
+            className="text-base sm:text-lg md:text-xl lg:text-2xl text-slate-400 mb-10 sm:mb-14 leading-relaxed max-w-3xl mx-auto font-medium px-4"
           >
             The world's first architecturally read-only Twitter client.
             <br className="hidden sm:block" />
@@ -190,9 +190,9 @@ export default function Hero() {
           className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6"
         >
           {/* Install command */}
-          <div className="w-full sm:w-auto flex items-center glass rounded-2xl p-1.5 sm:p-2 pl-4 sm:pl-6 group transition-all hover:border-twitter/30 hover:border-glow">
-            <div className="flex items-center font-mono text-sm sm:text-base text-gray-300 overflow-x-auto">
-              <span className="text-twitter/40 mr-2 sm:mr-3 select-none shrink-0">$</span>
+          <div className="w-full sm:w-auto flex items-center glass rounded-2xl p-1.5 sm:p-2 pl-4 sm:pl-6 group transition-all hover:border-accent/30 hover:border-glow">
+            <div className="flex items-center font-mono text-sm sm:text-base text-slate-300 overflow-x-auto">
+              <span className="text-accent/40 mr-2 sm:mr-3 select-none shrink-0">$</span>
               <span className="font-semibold whitespace-nowrap">npm install -g headless-twitter</span>
             </div>
             <button
@@ -207,7 +207,7 @@ export default function Hero() {
                   </motion.div>
                 ) : (
                   <motion.div key="copy" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}>
-                    <Copy className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 group-hover:text-white transition-colors" />
+                    <Copy className="w-4 h-4 sm:w-5 sm:h-5 text-slate-500 group-hover:text-white transition-colors" />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -216,10 +216,10 @@ export default function Hero() {
 
           {/* CTA button */}
           <motion.a
-            whileHover={{ y: -4, boxShadow: '0 20px 50px -10px rgba(29,161,242,0.35)' }}
+            whileHover={{ y: -4, boxShadow: '0 20px 50px -10px rgba(59,130,246,0.35)' }}
             whileTap={{ scale: 0.97 }}
             href="#quickstart"
-            className="w-full sm:w-auto bg-gradient-to-r from-twitter to-[#0D8ECF] text-white px-8 sm:px-10 py-4 sm:py-5 rounded-2xl font-black text-lg sm:text-xl flex items-center justify-center space-x-3 shadow-lg shadow-twitter/20 transition-all"
+            className="w-full sm:w-auto bg-gradient-to-r from-accent to-accent-light text-white px-8 sm:px-10 py-4 sm:py-5 rounded-2xl font-black text-lg sm:text-xl flex items-center justify-center space-x-3 shadow-lg shadow-accent/20 transition-all"
           >
             <span>Get Started</span>
             <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -241,7 +241,7 @@ export default function Hero() {
             <motion.div
               animate={{ y: [0, 12, 0] }}
               transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-1.5 h-1.5 bg-twitter rounded-full"
+              className="w-1.5 h-1.5 bg-accent rounded-full"
             />
           </motion.div>
         </motion.div>

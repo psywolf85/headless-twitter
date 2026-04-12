@@ -34,7 +34,7 @@ const layers = [
 export default function Architecture() {
   return (
     <section className="py-20 sm:py-28 md:py-32 px-4 sm:px-6 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[#050505] border-y border-white/[0.04]" />
+      <div className="absolute inset-0 bg-navy-950 border-y border-[--border-subtle]" />
 
       <div className="max-w-5xl mx-auto relative z-10">
         <motion.div
@@ -46,7 +46,7 @@ export default function Architecture() {
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black mb-4 sm:mb-6 tracking-tight text-white">
             3-Layer <span className="italic text-green-400">Read-Only</span> Shield
           </h2>
-          <p className="text-gray-500 text-base sm:text-lg max-w-2xl mx-auto">
+          <p className="text-slate-500 text-base sm:text-lg max-w-2xl mx-auto">
             Architecturally incapable of mutating your Twitter account. Not by promise — by design.
           </p>
         </motion.div>
@@ -70,7 +70,7 @@ export default function Architecture() {
                   {layer.title}
                 </h3>
               </div>
-              <p className="text-gray-400 text-sm leading-relaxed">
+              <p className="text-slate-400 text-sm leading-relaxed">
                 {layer.desc}
               </p>
             </motion.div>
@@ -82,17 +82,17 @@ export default function Architecture() {
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 font-mono text-[10px] sm:text-xs text-gray-400 overflow-x-auto"
+          className="glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 font-mono text-[10px] sm:text-xs text-slate-400 overflow-x-auto"
         >
           <div className="flex items-center justify-center space-x-2 sm:space-x-4 flex-wrap gap-y-2">
             <div className="px-3 sm:px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white font-bold shrink-0">
               Your Chrome
             </div>
-            <span className="text-twitter">&#8592; CDP &#8594;</span>
-            <div className="px-3 sm:px-4 py-2 rounded-lg bg-twitter/10 border border-twitter/20 text-twitter font-bold shrink-0">
+            <span className="text-accent">&#8592; CDP &#8594;</span>
+            <div className="px-3 sm:px-4 py-2 rounded-lg bg-accent/10 border border-accent/20 text-accent font-bold shrink-0">
               headless-twitter
             </div>
-            <span className="text-twitter">&#8592; GraphQL &#8594;</span>
+            <span className="text-accent">&#8592; GraphQL &#8594;</span>
             <div className="px-3 sm:px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white font-bold shrink-0">
               Twitter/X
             </div>
