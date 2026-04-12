@@ -134,20 +134,32 @@ async function installReadOnlyGuards(page) {
 
 async function interceptXHR(page) {
   const captured = [];
+  const urls = new Set();
 
   page.on('response', async (response) => {
     const contentType = response.headers()['content-type'] || '';
     if (!contentType.includes('application/json')) return;
 
+    const url = response.url();
+    if (!urls.has(url)) {
+      urls.add(url);
+      if (DEBUG) {
+        console.error(`[DEBUG] XHR: ${url.substring(0, 100)}`);
+      }
+    }
+
     try {
       const json = await response.json();
-      if (DEBUG) {
-        console.error(`[DEBUG] XHR response from ${response.url()}`);
-        console.error(`[DEBUG] Keys: ${Object.keys(json).join(', ')}`);
-      }
       captured.push(json);
     } catch (_) {}
   });
+
+  if (DEBUG) {
+    setTimeout(() => {
+      console.error(`[DEBUG] Total XHR endpoints: ${urls.size}`);
+      console.error(`[DEBUG] Captured responses: ${captured.length}`);
+    }, 2000);
+  }
 
   return captured;
 }
@@ -310,9 +322,27 @@ async function run() {
       following: 'https://twitter.com/following',
     };
 
-    await page.goto(urls[MODE] || urls.timeline, { waitUntil: 'networkidle', timeout: 30000 });
+    const gotoUrl = urls[MODE] || urls.timeline;
+    if (DEBUG) console.error(`[DEBUG] Navigating to: ${gotoUrl}`);
+
+    await page.goto(gotoUrl, { waitUntil: 'networkidle', timeout: 30000 });
+    if (DEBUG) console.error(`[DEBUG] Page loaded`);
+
     await autoScroll(page, { maxScrolls: 3, delayMs: 1500 });
+    if (DEBUG) console.error(`[DEBUG] Scrolling complete`);
+
     await page.waitForTimeout(2000);
+    if (DEBUG) console.error(`[DEBUG] Wait complete, before extraction`);
+
+    if (DEBUG) {
+      // Check page content
+      const pageTitle = await page.title();
+      const tweetElements = await page.evaluate(() => {
+        return document.querySelectorAll('[data-testid="tweet"]').length;
+      });
+      console.error(`[DEBUG] Page title: ${pageTitle}`);
+      console.error(`[DEBUG] Tweet elements in DOM: ${tweetElements}`);
+    }
 
     const tweets = [];
     for (const data of captured) {
