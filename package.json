@@ -1,7 +1,7 @@
 {
   "name": "headless-twitter",
   "version": "2.0.0",
-  "description": "Twitter/X reader via Chrome CDP. TypeScript. Zero mutations. Read-only.",
+  "description": "Read Twitter/X from your terminal. Chrome CDP, GraphQL intercept. Zero API keys. Zero mutations. Read-only by design.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
@@ -22,14 +22,32 @@
     "twitter",
     "x",
     "cdp",
+    "chrome-devtools-protocol",
     "chrome",
-    "puppeteer",
+    "puppeteer-core",
+    "graphql",
     "read-only",
     "feed-reader",
-    "typescript"
+    "timeline",
+    "tweet",
+    "scraper",
+    "headless",
+    "cli",
+    "terminal",
+    "typescript",
+    "ai-agent",
+    "no-api-key"
   ],
   "author": "om-ashish-soni",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/om-ashish-soni/headless-twitter.git"
+  },
+  "homepage": "https://github.com/om-ashish-soni/headless-twitter#readme",
+  "bugs": {
+    "url": "https://github.com/om-ashish-soni/headless-twitter/issues"
+  },
   "dependencies": {
     "puppeteer-core": "^24.0.0"
   },
