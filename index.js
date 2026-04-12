@@ -27,6 +27,7 @@ ARGUMENTS:
 OPTIONS:
   --setup   login to Twitter (interactive, one-time only)
   --json    output as JSON instead of formatted table
+  --debug   show XHR responses and extraction details (troubleshooting)
   --help    show this message
 
 EXAMPLES:
@@ -64,6 +65,7 @@ const QUERY  = process.argv[4] || '';
 const LIMIT  = parseInt(process.argv[5] || '20');
 const SETUP  = process.argv.includes('--setup');
 const JSON_OUT = process.argv.includes('--json');
+const DEBUG  = process.argv.includes('--debug');
 
 // ─── Input Validation ────────────────────────────────────────────────────────
 
@@ -74,8 +76,13 @@ if (!VALID_MODES.includes(MODE)) {
   process.exit(1);
 }
 
-if (isNaN(LIMIT) || LIMIT < 1) {
-  console.error(`Error: LIMIT must be a positive number, got '${process.argv[5]}'`);
+if (isNaN(LIMIT) || LIMIT < 0) {
+  console.error(`Error: LIMIT must be a non-negative number, got '${process.argv[5]}'`);
+  process.exit(1);
+}
+
+if (LIMIT === 0 && !SETUP) {
+  console.error(`Error: LIMIT 0 only allowed with --setup flag`);
   process.exit(1);
 }
 
@@ -134,6 +141,10 @@ async function interceptXHR(page) {
 
     try {
       const json = await response.json();
+      if (DEBUG) {
+        console.error(`[DEBUG] XHR response from ${response.url()}`);
+        console.error(`[DEBUG] Keys: ${Object.keys(json).join(', ')}`);
+      }
       captured.push(json);
     } catch (_) {}
   });
@@ -146,18 +157,22 @@ async function interceptXHR(page) {
 function extractTweetsFromGraphQL(data) {
   const tweets = [];
   const seen = new Set();
+  let tweetNodeCount = 0;
+  let tweetWithVisCount = 0;
 
   const walk = (obj, depth = 0) => {
     if (!obj || typeof obj !== 'object' || depth > 20) return;
 
     // Handle TweetWithVisibilityResults wrapper
     if (obj.__typename === 'TweetWithVisibilityResults' && obj.tweet) {
+      tweetWithVisCount++;
       const merged = { ...obj.tweet, core: obj.core || obj.tweet.core };
       walk(merged, depth + 1);
       return;
     }
 
     if (obj.__typename === 'Tweet' && obj.legacy) {
+      tweetNodeCount++;
       const t = obj.legacy;
       if (seen.has(t.id_str)) return;
       seen.add(t.id_str);
@@ -183,6 +198,11 @@ function extractTweetsFromGraphQL(data) {
     Object.values(obj).forEach(v => walk(v, depth + 1));
   };
   walk(data);
+
+  if (DEBUG) {
+    console.error(`[DEBUG] Extract: found ${tweetWithVisCount} TweetWithVisibilityResults, ${tweetNodeCount} Tweet nodes, ${tweets.length} complete tweets`);
+  }
+
   return tweets;
 }
 
