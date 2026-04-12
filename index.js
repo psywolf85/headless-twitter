@@ -8,6 +8,8 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const os = require('os');
+const fs = require('fs');
+const { execSync, spawn } = require('child_process');
 
 // ─── Help Message ───────────────────────────────────────────────────────────
 
@@ -25,10 +27,12 @@ ARGUMENTS:
   LIMIT     number of tweets (default: 20, max: 100)
 
 OPTIONS:
-  --setup   login to Twitter (interactive, one-time only)
-  --json    output as JSON instead of formatted table
-  --debug   show XHR responses and extraction details (troubleshooting)
-  --help    show this message
+  --setup       login to Twitter (interactive, one-time only)
+  --use-chrome  connect to running Chrome via CDP (no login needed)
+  --cdp-url URL CDP endpoint (default: http://localhost:9222)
+  --json        output as JSON instead of formatted table
+  --debug       show XHR responses and extraction details (troubleshooting)
+  --help        show this message
 
 EXAMPLES:
   node index.js twitter timeline '' 20
@@ -39,11 +43,28 @@ EXAMPLES:
 
 SETUP (one-time):
   node index.js twitter timeline '' 0 --setup
-  → Opens visible Chrome window. Log in manually.
-  → Session saved to ~/.headless-twitter/sessions/twitter/
+
+  What happens:
+  1. Visible Chrome window opens
+  2. Twitter login page shown (may redirect)
+  3. You log in with credentials + 2FA
+  4. Once logged in → tweets appear
+  5. Browser closes automatically
+  6. Session saved to ~/.headless-twitter/sessions/twitter/
 
 SESSION:
-  Reused for all future runs. Set HT_SESSION_DIR to use alternate session.
+  Reused for all future runs (Chrome runs in background, no browser window).
+  Set HT_SESSION_DIR to use alternate session.
+
+CHROME CDP (--use-chrome):
+  Skip login entirely — connect to your already-logged-in Chrome.
+
+  1. Close Chrome if running
+  2. Relaunch with: google-chrome --remote-debugging-port=9222
+     (or: chrome --remote-debugging-port=9222 on Mac)
+  3. Run: node index.js twitter timeline '' 20 --use-chrome
+
+  No session dir needed. No setup. Uses your existing cookies.
 
 READ-ONLY:
   • No mutations allowed (blocks POST/PUT/DELETE/PATCH)
@@ -64,6 +85,11 @@ const MODE   = process.argv[3] || 'timeline'; // timeline | following | search |
 const QUERY  = process.argv[4] || '';
 const LIMIT  = parseInt(process.argv[5] || '20');
 const SETUP  = process.argv.includes('--setup');
+const USE_CHROME = process.argv.includes('--use-chrome');
+const CDP_URL = (() => {
+  const idx = process.argv.indexOf('--cdp-url');
+  return idx !== -1 && process.argv[idx + 1] ? process.argv[idx + 1] : 'http://localhost:9222';
+})();
 const JSON_OUT = process.argv.includes('--json');
 const DEBUG  = process.argv.includes('--debug');
 
@@ -190,9 +216,11 @@ function extractTweetsFromGraphQL(data) {
       seen.add(t.id_str);
 
       let author = 'unknown';
-      const userLegacy = obj.core?.user_results?.result?.legacy;
-      if (userLegacy && userLegacy.screen_name) {
-        author = userLegacy.screen_name;
+      const userResult = obj.core?.user_results?.result;
+      const screenName = userResult?.legacy?.screen_name
+        || userResult?.core?.screen_name;
+      if (screenName) {
+        author = screenName;
       }
 
       tweets.push({
@@ -282,36 +310,136 @@ function formatTweetsForTUI(tweets, limit = 20, mode = 'timeline', query = '') {
   return lines.join('\n');
 }
 
+// ─── Chrome CDP Auto-Launch ─────────────────────────────────────────────────
+
+const CHROME_DEBUG_DIR = path.join(os.homedir(), '.config', 'google-chrome-debug');
+const CHROME_DEFAULT_DIR = path.join(os.homedir(), '.config', 'google-chrome');
+
+function findChromeBinary() {
+  const candidates = ['google-chrome', 'google-chrome-stable', 'chromium-browser', 'chromium'];
+  for (const bin of candidates) {
+    try {
+      execSync(`which ${bin}`, { stdio: 'ignore' });
+      return bin;
+    } catch (_) {}
+  }
+  return null;
+}
+
+function isCdpReachable(url) {
+  try {
+    execSync(`curl -s --max-time 2 ${url}/json/version`, { stdio: 'ignore' });
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function ensureDebugProfile() {
+  if (fs.existsSync(path.join(CHROME_DEBUG_DIR, 'Default'))) return true;
+
+  if (!fs.existsSync(path.join(CHROME_DEFAULT_DIR, 'Default'))) {
+    console.error('Error: No Chrome profile found to copy');
+    console.error(`Expected: ${CHROME_DEFAULT_DIR}/Default`);
+    return false;
+  }
+
+  console.error('First run: copying Chrome profile for CDP mode...');
+  fs.mkdirSync(CHROME_DEBUG_DIR, { recursive: true });
+  execSync(`cp -r "${CHROME_DEFAULT_DIR}/Default" "${CHROME_DEBUG_DIR}/Default"`);
+  try { execSync(`cp "${CHROME_DEFAULT_DIR}/Local State" "${CHROME_DEBUG_DIR}/Local State"`); } catch (_) {}
+  console.error('Profile copied.');
+  return true;
+}
+
+async function autoLaunchChrome(cdpUrl) {
+  if (isCdpReachable(cdpUrl)) {
+    if (DEBUG) console.error('[DEBUG] CDP already reachable');
+    return;
+  }
+
+  const port = new URL(cdpUrl).port || '9222';
+  const bin = findChromeBinary();
+  if (!bin) {
+    console.error('Error: Chrome/Chromium not found in PATH');
+    process.exit(1);
+  }
+
+  if (!ensureDebugProfile()) process.exit(1);
+
+  // Kill existing Chrome (can't share debug port with existing instance)
+  try { execSync('killall -9 chrome google-chrome chromium 2>/dev/null'); } catch (_) {}
+  // Remove stale lock
+  try { fs.unlinkSync(path.join(CHROME_DEBUG_DIR, 'SingletonLock')); } catch (_) {}
+
+  console.error(`Launching Chrome with CDP on port ${port}...`);
+  const child = spawn(bin, [
+    `--remote-debugging-port=${port}`,
+    '--remote-allow-origins=*',
+    `--user-data-dir=${CHROME_DEBUG_DIR}`,
+    '--no-first-run',
+    '--restore-last-session',
+  ], { stdio: 'ignore', detached: true });
+  child.unref();
+
+  // Wait for CDP to come up (max 15s)
+  for (let i = 0; i < 30; i++) {
+    await new Promise(r => setTimeout(r, 500));
+    if (isCdpReachable(cdpUrl)) {
+      if (DEBUG) console.error('[DEBUG] Chrome CDP ready');
+      return;
+    }
+  }
+
+  console.error('Error: Chrome launched but CDP not responding after 15s');
+  process.exit(1);
+}
+
 // ─── Main ──────────────────────────────────────────────────────────────────
 
 async function run() {
   try {
-    // Check if session exists (unless doing setup)
-    const fs = require('fs');
-    const path = require('path');
-    const defaultProfile = path.join(SESSION_DIR, 'Default');
-    if (!SETUP && !fs.existsSync(defaultProfile)) {
-      console.error(`Error: Twitter session not found`);
-      console.error('');
-      console.error('First time setup required. Run:');
-      console.error('  npm run setup');
-      console.error('');
-      console.error('Or manually:');
-      console.error('  node index.js twitter timeline \'\' 0 --setup');
-      process.exit(1);
+    let browser = null;  // only set for CDP mode
+    let context;
+    let page;
+
+    if (USE_CHROME) {
+      // ─── CDP: auto-launch + connect to Chrome ───
+      await autoLaunchChrome(CDP_URL);
+      if (DEBUG) console.error(`[DEBUG] Connecting to Chrome via CDP: ${CDP_URL}`);
+      browser = await chromium.connectOverCDP(CDP_URL);
+      context = browser.contexts()[0];
+      if (!context) {
+        console.error('Error: No browser context found in Chrome');
+        process.exit(1);
+      }
+      page = await context.newPage();
+      if (DEBUG) console.error(`[DEBUG] Connected to Chrome, opened new tab`);
+
+    } else {
+      // ─── Default: Playwright persistent context ───
+      const defaultProfile = path.join(SESSION_DIR, 'Default');
+      if (!SETUP && !fs.existsSync(defaultProfile)) {
+        console.error(`Error: Twitter session not found`);
+        console.error('');
+        console.error('Options:');
+        console.error('  1. First time setup:  npm run setup');
+        console.error('  2. Use existing Chrome: node index.js twitter timeline \'\' 20 --use-chrome');
+        process.exit(1);
+      }
+
+      context = await chromium.launchPersistentContext(SESSION_DIR, {
+        headless: false,
+        args: [
+          '--no-sandbox',
+          '--disable-blink-features=AutomationControlled',
+          '--disable-extensions',
+        ],
+        userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      });
+      page = await context.newPage();
     }
 
-    const context = await chromium.launchPersistentContext(SESSION_DIR, {
-      headless: !SETUP,
-      args: [
-        '--no-sandbox',
-        '--disable-blink-features=AutomationControlled',
-        '--disable-extensions',
-      ],
-      userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-    });
-
-    const page = await context.newPage();
     await installReadOnlyGuards(page);
     const captured = await interceptXHR(page);
 
@@ -328,6 +456,18 @@ async function run() {
     await page.goto(gotoUrl, { waitUntil: 'networkidle', timeout: 30000 });
     if (DEBUG) console.error(`[DEBUG] Page loaded`);
 
+    // Setup: wait for user login (not applicable in CDP mode)
+    if (SETUP && !USE_CHROME) {
+      if (DEBUG) console.error(`[DEBUG] Waiting for login... (keep browser window open)`);
+      try {
+        await page.waitForURL('**/home', { timeout: 5 * 60 * 1000 });
+        if (DEBUG) console.error(`[DEBUG] Login detected!`);
+      } catch (e) {
+        console.error(`[DEBUG] Setup timeout - no login detected after 5 minutes`);
+        throw e;
+      }
+    }
+
     await autoScroll(page, { maxScrolls: 3, delayMs: 1500 });
     if (DEBUG) console.error(`[DEBUG] Scrolling complete`);
 
@@ -335,7 +475,6 @@ async function run() {
     if (DEBUG) console.error(`[DEBUG] Wait complete, before extraction`);
 
     if (DEBUG) {
-      // Check page content
       const pageTitle = await page.title();
       const tweetElements = await page.evaluate(() => {
         return document.querySelectorAll('[data-testid="tweet"]').length;
@@ -364,7 +503,19 @@ async function run() {
       process.stdout.write(formatTweetsForTUI(result, LIMIT, MODE, QUERY));
     }
 
-    await context.close();
+    // Cleanup: CDP mode closes only the tab, default mode closes context
+    if (USE_CHROME) {
+      await page.close();
+      browser.close();
+    } else {
+      await context.close();
+    }
+
+    if (SETUP && !USE_CHROME) {
+      console.error('\n✅ Setup complete! Session saved.');
+      console.error('Now run: node index.js twitter timeline \'\' 20');
+      console.error('Browser closed. It will run in background on future commands.');
+    }
   } catch (e) {
     process.stderr.write(`Error: ${e.message}\n`);
     process.exit(1);
