@@ -9,7 +9,54 @@ const { chromium } = require('playwright');
 const path = require('path');
 const os = require('os');
 
+// ─── Help Message ───────────────────────────────────────────────────────────
+
+function showHelp() {
+  console.log(`
+headless-twitter — Headless Twitter/X reader. Zero mutations. Raw output.
+
+USAGE:
+  node index.js [SOURCE] [MODE] [QUERY] [LIMIT] [OPTIONS]
+
+ARGUMENTS:
+  SOURCE    twitter (default)
+  MODE      timeline | following | search | user (default: timeline)
+  QUERY     search term or username (required for search/user modes)
+  LIMIT     number of tweets (default: 20, max: 100)
+
+OPTIONS:
+  --setup   login to Twitter (interactive, one-time only)
+  --json    output as JSON instead of formatted table
+  --help    show this message
+
+EXAMPLES:
+  node index.js twitter timeline '' 20
+  node index.js twitter search "rust cli" 15
+  node index.js twitter user "@gvanrossum" 10
+  node index.js twitter following '' 20 --json
+  node index.js twitter timeline '' 0 --setup
+
+SETUP (one-time):
+  node index.js twitter timeline '' 0 --setup
+  → Opens visible Chrome window. Log in manually.
+  → Session saved to ~/.headless-twitter/sessions/twitter/
+
+SESSION:
+  Reused for all future runs. Set HT_SESSION_DIR to use alternate session.
+
+READ-ONLY:
+  • No mutations allowed (blocks POST/PUT/DELETE/PATCH)
+  • Can't interact with page (no clicks, no typing, no forms)
+  • Reads Twitter's GraphQL responses directly
+`);
+}
+
 // ─── CLI Args ───────────────────────────────────────────────────────────────
+
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+  showHelp();
+  process.exit(0);
+}
 
 const SOURCE = process.argv[2] || 'twitter';
 const MODE   = process.argv[3] || 'timeline'; // timeline | following | search | user
@@ -17,6 +64,31 @@ const QUERY  = process.argv[4] || '';
 const LIMIT  = parseInt(process.argv[5] || '20');
 const SETUP  = process.argv.includes('--setup');
 const JSON_OUT = process.argv.includes('--json');
+
+// ─── Input Validation ────────────────────────────────────────────────────────
+
+const VALID_MODES = ['timeline', 'following', 'search', 'user'];
+if (!VALID_MODES.includes(MODE)) {
+  console.error(`Error: Invalid mode '${MODE}'`);
+  console.error(`Valid modes: ${VALID_MODES.join(', ')}`);
+  process.exit(1);
+}
+
+if (isNaN(LIMIT) || LIMIT < 1) {
+  console.error(`Error: LIMIT must be a positive number, got '${process.argv[5]}'`);
+  process.exit(1);
+}
+
+if (LIMIT > 100) {
+  console.error(`Error: LIMIT max is 100, got ${LIMIT}`);
+  process.exit(1);
+}
+
+if ((MODE === 'search' || MODE === 'user') && !QUERY) {
+  console.error(`Error: MODE '${MODE}' requires QUERY argument`);
+  console.error(`Usage: node index.js twitter ${MODE} "<query>" [LIMIT]`);
+  process.exit(1);
+}
 
 // ─── Paths ──────────────────────────────────────────────────────────────────
 
@@ -125,30 +197,55 @@ async function autoScroll(page, { maxScrolls = 5, delayMs = 1500 } = {}) {
 
 // ─── Output Formatters ──────────────────────────────────────────────────────
 
-function formatTweetsForTUI(tweets, limit = 20) {
+function formatTweetsForTUI(tweets, limit = 20, mode = 'timeline', query = '') {
   const lines = [];
   lines.push('\n' + '═'.repeat(120));
-  lines.push('  📊 Twitter Feed');
+
+  // Header with context
+  let title = '📊 Twitter Feed';
+  if (mode === 'search') title = `🔍 Search: "${query}"`;
+  if (mode === 'user') title = `👤 User: ${query}`;
+  if (mode === 'following') title = '👥 Following';
+
+  lines.push(`  ${title}`);
   lines.push('═'.repeat(120) + '\n');
 
-  tweets.slice(0, limit).forEach((tweet, idx) => {
-    lines.push(`[${idx + 1}] @${tweet.author}`);
-    lines.push('');
+  const displayed = tweets.slice(0, limit);
 
-    const wrapped = tweet.text.split('\n').flatMap(line => {
-      const matches = line.match(/.{1,110}/g);
-      return matches || [line];
-    });
-    wrapped.forEach(line => {
-      lines.push(`  ${line}`);
-    });
+  if (displayed.length === 0) {
+    lines.push('  (no tweets found)');
+    lines.push('\n  Tips:');
+    if (mode === 'search') {
+      lines.push('    • Try a different search term');
+      lines.push('    • Check spelling and filters');
+    } else if (mode === 'user') {
+      lines.push('    • User may not exist or have no tweets');
+      lines.push('    • Try @username format');
+    } else if (mode === 'timeline') {
+      lines.push('    • Session may be expired, try: npm run setup');
+      lines.push('    • Or wait a moment and retry');
+    }
     lines.push('');
+  } else {
+    displayed.forEach((tweet, idx) => {
+      lines.push(`[${idx + 1}] @${tweet.author}`);
+      lines.push('');
 
-    lines.push(`  📍 ${tweet.url}`);
-    lines.push(`  ❤️  ${tweet.likes.toLocaleString()} | 🔄 ${tweet.retweets.toLocaleString()} | 💬 ${tweet.replies.toLocaleString()}`);
-    lines.push(`  📅 ${tweet.time}`);
-    lines.push('─'.repeat(120));
-  });
+      const wrapped = tweet.text.split('\n').flatMap(line => {
+        const matches = line.match(/.{1,110}/g);
+        return matches || [line];
+      });
+      wrapped.forEach(line => {
+        lines.push(`  ${line}`);
+      });
+      lines.push('');
+
+      lines.push(`  📍 ${tweet.url}`);
+      lines.push(`  ❤️  ${tweet.likes.toLocaleString()} | 🔄 ${tweet.retweets.toLocaleString()} | 💬 ${tweet.replies.toLocaleString()}`);
+      lines.push(`  📅 ${tweet.time}`);
+      lines.push('─'.repeat(120));
+    });
+  }
 
   return lines.join('\n');
 }
@@ -157,6 +254,21 @@ function formatTweetsForTUI(tweets, limit = 20) {
 
 async function run() {
   try {
+    // Check if session exists (unless doing setup)
+    const fs = require('fs');
+    const path = require('path');
+    const defaultProfile = path.join(SESSION_DIR, 'Default');
+    if (!SETUP && !fs.existsSync(defaultProfile)) {
+      console.error(`Error: Twitter session not found`);
+      console.error('');
+      console.error('First time setup required. Run:');
+      console.error('  npm run setup');
+      console.error('');
+      console.error('Or manually:');
+      console.error('  node index.js twitter timeline \'\' 0 --setup');
+      process.exit(1);
+    }
+
     const context = await chromium.launchPersistentContext(SESSION_DIR, {
       headless: !SETUP,
       args: [
@@ -189,16 +301,17 @@ async function run() {
     }
 
     // Output
+    const result = tweets.slice(0, LIMIT);
     if (JSON_OUT) {
       process.stdout.write(JSON.stringify({
         source: SOURCE,
         mode: MODE,
         query: QUERY,
-        count: tweets.slice(0, LIMIT).length,
-        tweets: tweets.slice(0, LIMIT),
+        count: result.length,
+        tweets: result,
       }));
     } else {
-      process.stdout.write(formatTweetsForTUI(tweets, LIMIT));
+      process.stdout.write(formatTweetsForTUI(result, LIMIT, MODE, QUERY));
     }
 
     await context.close();
