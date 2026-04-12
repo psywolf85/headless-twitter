@@ -1,36 +1,41 @@
 {
   "name": "headless-twitter",
-  "version": "1.2.0",
-  "description": "Headless Twitter/X reader. Playwright XHR interception. Strictly read-only. Zero mutations.",
-  "main": "index.js",
+  "version": "2.0.0",
+  "description": "Twitter/X reader via Chrome CDP. TypeScript. Zero mutations. Read-only.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "bin": {
-    "headless-twitter": "./index.js"
+    "headless-twitter": "./bin/headless-twitter.js"
   },
   "files": [
-    "index.js",
-    "mcp-server.js",
+    "dist",
+    "bin",
     "README.md",
-    "EXAMPLES.md",
     "LICENSE"
   ],
   "scripts": {
-    "setup": "node index.js twitter timeline '' 0 --setup",
-    "chrome": "node index.js twitter timeline '' 20 --use-chrome"
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc && node dist/index.js"
   },
   "keywords": [
     "twitter",
     "x",
-    "headless",
-    "playwright",
+    "cdp",
+    "chrome",
+    "puppeteer",
     "read-only",
-    "scraper",
     "feed-reader",
-    "xhr"
+    "typescript"
   ],
   "author": "om-ashish-soni",
   "license": "MIT",
   "dependencies": {
-    "playwright": "^1.49.0"
+    "puppeteer-core": "^24.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "@types/node": "^22.0.0"
   },
   "engines": {
     "node": ">=18.0.0"
