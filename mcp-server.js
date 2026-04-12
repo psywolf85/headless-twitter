@@ -8,9 +8,15 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const os = require('os');
+const fs = require('fs');
+const { execSync, spawn } = require('child_process');
 
 const SESSION_DIR = process.env.HT_SESSION_DIR
   || path.join(os.homedir(), '.headless-twitter', 'sessions', 'twitter');
+const USE_CHROME = process.env.HT_USE_CHROME === '1' || process.env.HT_USE_CHROME === 'true';
+const CDP_URL = process.env.HT_CDP_URL || 'http://localhost:9222';
+const CHROME_DEBUG_DIR = path.join(os.homedir(), '.config', 'google-chrome-debug');
+const CHROME_DEFAULT_DIR = path.join(os.homedir(), '.config', 'google-chrome');
 
 // ─── Core Functions ─────────────────────────────────────────────────────────
 
@@ -68,9 +74,11 @@ function extractTweetsFromGraphQL(data) {
       seen.add(t.id_str);
 
       let author = 'unknown';
-      const userLegacy = obj.core?.user_results?.result?.legacy;
-      if (userLegacy && userLegacy.screen_name) {
-        author = userLegacy.screen_name;
+      const userResult = obj.core?.user_results?.result;
+      const screenName = userResult?.legacy?.screen_name
+        || userResult?.core?.screen_name;
+      if (screenName) {
+        author = screenName;
       }
 
       tweets.push({
@@ -98,19 +106,71 @@ async function autoScroll(page, { maxScrolls = 3, delayMs = 1500 } = {}) {
   }
 }
 
+// ─── Chrome CDP Auto-Launch ─────────────────────────────────────────────────
+
+function findChromeBinary() {
+  for (const bin of ['google-chrome', 'google-chrome-stable', 'chromium-browser', 'chromium']) {
+    try { execSync(`which ${bin}`, { stdio: 'ignore' }); return bin; } catch (_) {}
+  }
+  return null;
+}
+
+function isCdpReachable(url) {
+  try { execSync(`curl -s --max-time 2 ${url}/json/version`, { stdio: 'ignore' }); return true; } catch (_) { return false; }
+}
+
+function ensureDebugProfile() {
+  if (fs.existsSync(path.join(CHROME_DEBUG_DIR, 'Default'))) return true;
+  if (!fs.existsSync(path.join(CHROME_DEFAULT_DIR, 'Default'))) return false;
+  fs.mkdirSync(CHROME_DEBUG_DIR, { recursive: true });
+  execSync(`cp -r "${CHROME_DEFAULT_DIR}/Default" "${CHROME_DEBUG_DIR}/Default"`);
+  try { execSync(`cp "${CHROME_DEFAULT_DIR}/Local State" "${CHROME_DEBUG_DIR}/Local State"`); } catch (_) {}
+  return true;
+}
+
+async function autoLaunchChrome(cdpUrl) {
+  if (isCdpReachable(cdpUrl)) return;
+  const port = new URL(cdpUrl).port || '9222';
+  const bin = findChromeBinary();
+  if (!bin) throw new Error('Chrome/Chromium not found in PATH');
+  if (!ensureDebugProfile()) throw new Error('No Chrome profile found to copy');
+  try { execSync('killall -9 chrome google-chrome chromium 2>/dev/null'); } catch (_) {}
+  try { fs.unlinkSync(path.join(CHROME_DEBUG_DIR, 'SingletonLock')); } catch (_) {}
+  const child = spawn(bin, [
+    `--remote-debugging-port=${port}`, '--remote-allow-origins=*',
+    `--user-data-dir=${CHROME_DEBUG_DIR}`, '--no-first-run', '--restore-last-session',
+  ], { stdio: 'ignore', detached: true });
+  child.unref();
+  for (let i = 0; i < 30; i++) {
+    await new Promise(r => setTimeout(r, 500));
+    if (isCdpReachable(cdpUrl)) return;
+  }
+  throw new Error('Chrome launched but CDP not responding after 15s');
+}
+
+// ─── Fetch Tweets ──────────────────────────────────────────────────────────
+
 async function fetchTweets(mode, query, limit) {
   try {
-    const context = await chromium.launchPersistentContext(SESSION_DIR, {
-      headless: true,
-      args: [
-        '--no-sandbox',
-        '--disable-blink-features=AutomationControlled',
-        '--disable-extensions',
-      ],
-      userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-    });
+    let browser = null;
+    let context;
+    let page;
 
-    const page = await context.newPage();
+    if (USE_CHROME) {
+      await autoLaunchChrome(CDP_URL);
+      browser = await chromium.connectOverCDP(CDP_URL);
+      context = browser.contexts()[0];
+      if (!context) throw new Error('No browser context found in Chrome');
+      page = await context.newPage();
+    } else {
+      context = await chromium.launchPersistentContext(SESSION_DIR, {
+        headless: true,
+        args: ['--no-sandbox', '--disable-blink-features=AutomationControlled', '--disable-extensions'],
+        userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      });
+      page = await context.newPage();
+    }
+
     await installReadOnlyGuards(page);
     const captured = await interceptXHR(page);
 
@@ -131,7 +191,13 @@ async function fetchTweets(mode, query, limit) {
       if (tweets.length >= limit) break;
     }
 
-    await context.close();
+    if (USE_CHROME) {
+      await page.close();
+      browser.close();
+    } else {
+      await context.close();
+    }
+
     return tweets.slice(0, limit);
   } catch (error) {
     throw new Error(`Failed to fetch tweets: ${error.message}`);
