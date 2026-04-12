@@ -20,4 +20,5 @@ export interface Config {
   json: boolean;
   card: boolean;
   debug: boolean;
+  browser: string | null;
 }
