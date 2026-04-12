@@ -10,7 +10,64 @@ export function formatJSON(tweets: Tweet[], config: Config): string {
   });
 }
 
+function formatLikes(num: number): string {
+  if (num >= 1000000) return (num / 1000000).toFixed(1) + 'm';
+  if (num >= 1000) return (num / 1000).toFixed(1) + 'k';
+  return num.toString();
+}
+
+export function formatCards(tweets: Tweet[]): string {
+  const lines: string[] = [''];
+  const width = 76;
+
+  tweets.forEach((tweet, idx) => {
+    const cardIdx = `#${idx + 1}`;
+    const author = `@${tweet.author}`;
+    const engagement = `♥ ${formatLikes(tweet.likes)}   ↺ ${formatLikes(tweet.retweets)}   ◎ ${formatLikes(tweet.replies)}`;
+    
+    // Header line 1: #1 @author
+    const headerLeft = ` ${cardIdx}  ${author}`;
+    const headerRight = ''; // Can be category or similar if available
+    const headerPadding = ' '.repeat(Math.max(0, width - headerLeft.length - headerRight.length - 2));
+    
+    lines.push('┌' + '─'.repeat(width - 2) + '┐');
+    lines.push(`│${headerLeft}${headerPadding}${headerRight} │`);
+    
+    // Header line 2: Engagement
+    const engPadding = ' '.repeat(Math.max(0, width - engagement.length - 7));
+    lines.push(`│     ${engagement}${engPadding} │`);
+    lines.push('│' + ' '.repeat(width - 2) + '│');
+
+    // Content
+    const contentLines = tweet.text.split('\n');
+    contentLines.forEach(line => {
+      const wrapped = line.match(/.{1,70}/g) || [line];
+      wrapped.forEach(w => {
+        const p = ' '.repeat(Math.max(0, width - w.length - 5));
+        lines.push(`│  ${w}${p} │`);
+      });
+    });
+
+    lines.push('│' + ' '.repeat(width - 2) + '│');
+    
+    // Footer: URL
+    const url = tweet.url.replace('https://', '').replace('http://', '');
+    const urlLine = `→ ${url}`;
+    const urlPadding = ' '.repeat(Math.max(0, width - urlLine.length - 5));
+    lines.push(`│  ${urlLine}${urlPadding} │`);
+    
+    lines.push('└' + '─'.repeat(width - 2) + '┘');
+    lines.push('');
+  });
+
+  return lines.join('\n');
+}
+
 export function formatTUI(tweets: Tweet[], config: Config): string {
+  if (config.card) {
+    return formatCards(tweets);
+  }
+
   const lines: string[] = [];
   lines.push('\n' + '═'.repeat(120));
 

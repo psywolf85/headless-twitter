@@ -24,6 +24,7 @@ OPTIONS:
   --cdp-url URL  CDP endpoint (default: http://localhost:9222)
   --lang LANG    filter tweets by language (e.g., en, es, ja, hi)
   --json         output as JSON instead of formatted table
+  --no-card      output as standard list instead of ASCII cards
   --debug        show XHR responses and extraction details
   --help         show this message
 
@@ -90,6 +91,7 @@ export function parseArgs(): Config {
     lang: langRaw ? langRaw.toLowerCase() : null,
     cdpUrl: getArgValue('--cdp-url', 'http://localhost:9222'),
     json: process.argv.includes('--json'),
+    card: !process.argv.includes('--no-card'),
     debug: process.argv.includes('--debug'),
   };
 }

@@ -54,6 +54,8 @@ headless-twitter twitter timeline '' 20 --json --lang en
 | Search | `headless-twitter twitter search "QUERY" LIMIT --lang en` |
 | User | `headless-twitter twitter user "@username" LIMIT --lang en` |
 | Following | `headless-twitter twitter following '' LIMIT --lang en` |
+| JSON output | `headless-twitter twitter search "AI" 5 --json` |
+| List mode | `headless-twitter twitter search "AI" 5 --no-card` |
 
 ## Options
 
@@ -61,7 +63,8 @@ headless-twitter twitter timeline '' 20 --json --lang en
 |------|-------------|---------|
 | `--lang LANG` | Filter by language (`en`, `es`, `ja`, `hi`, `zh`, `ko`...) | all |
 | `--cdp-url URL` | CDP endpoint | `http://localhost:9222` |
-| `--json` | Machine-readable JSON output | TUI |
+| `--json` | Machine-readable JSON output | TUI (Card) |
+| `--no-card` | Standard list-style output | off |
 | `--debug` | Show XHR endpoints and extraction details | off |
 | `--help` | Show help | — |
 
@@ -86,13 +89,27 @@ Omit `--lang` for all languages.
 
 ## Output
 
-### TUI (default)
-```
-[1] @kepano
-  I can't go back to the regular YouTube UI after this...
-  📍 https://x.com/i/web/status/2042683393247449148
-  ❤️  10,771 | 🔄 723 | 💬 184
-  📅 Fri Apr 10 19:17:26 +0000 2026
+### TUI (default - Card mode)
+```text
+┌──────────────────────────────────────────────────────────────────────────┐
+│ #1  @kepano                                             YouTube UI       │
+│     ♥ 10.7k   ↺ 723   ◎ 184                                             │
+│                                                                          │
+│  I can't go back to the regular YouTube UI after this...                 │
+│  Check out the new design: youtube.com/new-ui                            │
+│                                                                          │
+│  → x.com/i/web/status/2042683393247449148                                │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ #2  @vijayshekhar                                   Indian Creators      │
+│     ♥ 15.6k   ↺ 3.2k   ◎ 239                                            │
+│                                                                          │
+│  I want to see such indian content creators being celebrated,            │
+│  way more than we do. Bam Bam Bhole!                                     │
+│                                                                          │
+│  → x.com/i/web/status/2043171102625788312                                │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### JSON (`--json`)

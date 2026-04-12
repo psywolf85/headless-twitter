@@ -18,5 +18,6 @@ export interface Config {
   lang: string | null;
   cdpUrl: string;
   json: boolean;
+  card: boolean;
   debug: boolean;
 }
