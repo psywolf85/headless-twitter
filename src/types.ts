@@ -19,5 +19,4 @@ export interface Config {
   cdpUrl: string;
   json: boolean;
   debug: boolean;
-  sortBy?: 'likes' | 'retweets' | 'replies' | 'time';
 }
