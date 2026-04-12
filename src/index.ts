@@ -7,7 +7,7 @@ import { Tweet } from './types';
 
 async function run(): Promise<void> {
   const config = parseArgs();
-  const { browser, page } = await connect(config.cdpUrl, config.debug);
+  const { browser, page } = await connect(config.cdpUrl, config.debug, config.browser);
 
   try {
     await installReadOnlyGuards(page);

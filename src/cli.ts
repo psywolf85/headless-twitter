@@ -1,4 +1,5 @@
 import { Config } from './types';
+import { VALID_BROWSERS } from './platform';
 
 const VALID_MODES = ['timeline', 'following', 'search', 'user'] as const;
 
@@ -21,30 +22,36 @@ ARGUMENTS:
   LIMIT     number of tweets (default: 20, max: 100)
 
 OPTIONS:
-  --cdp-url URL  CDP endpoint (default: http://localhost:9222)
-  --lang LANG    filter tweets by language (e.g., en, es, ja, hi)
-  --json         output as JSON instead of formatted table
-  --no-card      output as standard list instead of ASCII cards
-  --debug        show XHR responses and extraction details
-  --help         show this message
+  --cdp-url URL          CDP endpoint (default: http://localhost:9222)
+  --browser NAME         browser to use: chrome | chromium | brave (default: auto-detect)
+  --lang LANG            filter tweets by language (e.g., en, es, ja, hi)
+  --json                 output as JSON instead of formatted table
+  --no-card              output as standard list instead of ASCII cards
+  --debug                show XHR responses and extraction details
+  --help                 show this message
 
 EXAMPLES:
   headless-twitter twitter timeline '' 20
   headless-twitter twitter search "rust cli" 15
   headless-twitter twitter user "@gvanrossum" 10 --lang en
   headless-twitter twitter following '' 20 --json
+  headless-twitter twitter timeline '' 20 --browser brave
 
 HOW IT WORKS:
-  1. Connects to your running Chrome via CDP (auto-launches if needed)
+  1. Connects to your running browser via CDP (auto-launches if needed)
   2. Opens a new tab, navigates to Twitter
   3. Intercepts GraphQL XHR responses (no DOM scraping)
-  4. Closes the tab. Chrome stays running.
+  4. Closes the tab. Browser stays running.
 
 FIRST RUN:
-  Chrome must be logged into Twitter/X. On first run, the tool:
-  - Copies your Chrome profile to ~/.config/google-chrome-debug/
-  - Launches Chrome with --remote-debugging-port=9222
+  Your browser must be logged into Twitter/X. On first run, the tool:
+  - Copies your browser profile to a debug directory
+  - Launches the browser with --remote-debugging-port=9222
   - Reuses it for all subsequent runs
+  Supports: Chrome, Chromium, Brave (package manager, Snap, Flatpak, Homebrew, app bundle)
+
+ENVIRONMENT:
+  BROWSER_PATH           override browser binary path (skips auto-detection)
 
 READ-ONLY:
   • Blocks all POST/PUT/DELETE/PATCH requests
@@ -82,6 +89,11 @@ export function parseArgs(): Config {
   }
 
   const langRaw = getArgValue('--lang', '');
+  const browserRaw = getArgValue('--browser', '');
+  if (browserRaw && !VALID_BROWSERS.includes(browserRaw)) {
+    console.error(`Error: Invalid --browser '${browserRaw}'. Valid: ${VALID_BROWSERS.join(', ')}`);
+    process.exit(1);
+  }
 
   return {
     source: process.argv[2] || 'twitter',
@@ -93,5 +105,6 @@ export function parseArgs(): Config {
     json: process.argv.includes('--json'),
     card: !process.argv.includes('--no-card'),
     debug: process.argv.includes('--debug'),
+    browser: browserRaw || null,
   };
 }
