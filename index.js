@@ -30,6 +30,7 @@ OPTIONS:
   --setup       login to Twitter (interactive, one-time only)
   --use-chrome  connect to running Chrome via CDP (no login needed)
   --cdp-url URL CDP endpoint (default: http://localhost:9222)
+  --lang LANG   filter tweets by language (e.g., en, es, ja, hi)
   --json        output as JSON instead of formatted table
   --debug       show XHR responses and extraction details (troubleshooting)
   --help        show this message
@@ -89,6 +90,10 @@ const USE_CHROME = process.argv.includes('--use-chrome');
 const CDP_URL = (() => {
   const idx = process.argv.indexOf('--cdp-url');
   return idx !== -1 && process.argv[idx + 1] ? process.argv[idx + 1] : 'http://localhost:9222';
+})();
+const LANG = (() => {
+  const idx = process.argv.indexOf('--lang');
+  return idx !== -1 && process.argv[idx + 1] ? process.argv[idx + 1].toLowerCase() : null;
 })();
 const JSON_OUT = process.argv.includes('--json');
 const DEBUG  = process.argv.includes('--debug');
@@ -227,6 +232,7 @@ function extractTweetsFromGraphQL(data) {
         id:       t.id_str,
         text:     t.full_text,
         author:   author,
+        lang:     t.lang || 'unknown',
         likes:    t.favorite_count || 0,
         retweets: t.retweet_count || 0,
         replies:  t.reply_count || 0,
@@ -483,10 +489,16 @@ async function run() {
       console.error(`[DEBUG] Tweet elements in DOM: ${tweetElements}`);
     }
 
-    const tweets = [];
+    let tweets = [];
     for (const data of captured) {
       tweets.push(...extractTweetsFromGraphQL(data));
-      if (tweets.length >= LIMIT) break;
+    }
+
+    // Language filter
+    if (LANG) {
+      const before = tweets.length;
+      tweets = tweets.filter(t => t.lang === LANG);
+      if (DEBUG) console.error(`[DEBUG] Lang filter '${LANG}': ${before} → ${tweets.length} tweets`);
     }
 
     // Output

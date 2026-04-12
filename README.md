@@ -117,6 +117,7 @@ Layer 4 — Session:    persistent browser state (cookies, localStorage)
 |------|-------------|
 | `--use-chrome` | Connect to Chrome via CDP (auto-launches if needed) |
 | `--cdp-url URL` | CDP endpoint (default: `http://localhost:9222`) |
+| `--lang LANG` | Filter tweets by language code (e.g., `en`, `es`, `ja`) |
 | `--setup` | Interactive login for Playwright session |
 | `--json` | Output as JSON instead of TUI table |
 | `--debug` | Show XHR endpoints and extraction details |
