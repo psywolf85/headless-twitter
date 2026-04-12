@@ -21,14 +21,16 @@ ARGUMENTS:
   LIMIT     number of tweets (default: 20, max: 100)
 
 OPTIONS:
-  --cdp-url URL  CDP endpoint (default: http://localhost:9222)
-  --lang LANG    filter tweets by language (e.g., en, es, ja, hi)
-  --json         output as JSON instead of formatted table
-  --debug        show XHR responses and extraction details
-  --help         show this message
+  --cdp-url URL   CDP endpoint (default: http://localhost:9222)
+  --lang LANG     filter tweets by language (e.g., en, es, ja, hi)
+  --sort-by FIELD  sort by likes|retweets|replies|time (default: timeline order)
+  --json          output as JSON instead of formatted table
+  --debug         show XHR responses and extraction details
+  --help          show this message
 
 EXAMPLES:
   headless-twitter twitter timeline '' 20
+  headless-twitter twitter timeline '' 20 --sort-by likes
   headless-twitter twitter search "rust cli" 15
   headless-twitter twitter user "@gvanrossum" 10 --lang en
   headless-twitter twitter following '' 20 --json
@@ -82,6 +84,10 @@ export function parseArgs(): Config {
 
   const langRaw = getArgValue('--lang', '');
 
+  const sortArg = getArgValue('--sort-by', '');
+  const validSort = ['likes', 'retweets', 'replies', 'time'];
+  const sortBy = validSort.includes(sortArg) ? sortArg as Config['sortBy'] : undefined;
+
   return {
     source: process.argv[2] || 'twitter',
     mode,
@@ -91,5 +97,6 @@ export function parseArgs(): Config {
     cdpUrl: getArgValue('--cdp-url', 'http://localhost:9222'),
     json: process.argv.includes('--json'),
     debug: process.argv.includes('--debug'),
+    sortBy,
   };
 }
